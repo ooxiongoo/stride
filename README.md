@@ -30,7 +30,22 @@
 
 ## 🚀 Getting Started
 
-Simply open `index.html` in your web browser. No installation, no setup, no servers!
+### Quick Start (No Installation Required!)
+
+1. **Download or Clone** this repository
+2. **Open** `index.html` in your web browser
+3. **Start tracking** your habits immediately!
+
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/habitflow.git
+cd habitflow
+
+# Open in browser (or just double-click index.html)
+open index.html
+```
+
+That's it! No installation, no setup, no servers, no dependencies!
 
 ## 📖 How to Use
 
