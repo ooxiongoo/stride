@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitFlow - Advanced Habit Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="nav-brand">
+                <span class="brand-icon">📋</span>
+                <span class="brand-name">HabitFlow</span>
+            </div>
+            <div class="nav-actions">
+                <button id="viewDashboard" class="nav-btn active">
+                    <span>📊</span> Dashboard
+                </button>
+                <button id="viewAnalytics" class="nav-btn">
+                    <span>📈</span> Analytics
+                </button>
+                <button id="exportData" class="nav-btn">
+                    <span>💾</span> Export
+                </button>
+                <button id="themeToggle" class="nav-btn theme-toggle">
+                    <span class="theme-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Dashboard View -->
+        <div id="dashboardView" class="view active">
+            <div class="dashboard-header">
+                <div class="header-content">
+                    <h1>Your Habits</h1>
+                    <p class="subtitle">Build consistency, track intensity, achieve greatness</p>
+                </div>
+                <button id="addHabitBtn" class="btn-add-habit">
+                    <span>+</span> Create Habit
+                </button>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="quick-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="totalStreak">0</div>
+                        <div class="stat-label">Total Streak Days</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="completedToday">0</div>
+                        <div class="stat-label">Completed Today</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📅</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="totalHabits">0</div>
+                        <div class="stat-label">Active Habits</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="completionRate">0%</div>
+                        <div class="stat-label">Completion Rate</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Habits Container -->
+            <div id="habitsContainer" class="habits-container">
+                <!-- Habits will be dynamically added here -->
+            </div>
+
+            <div class="empty-state" id="emptyState">
+                <div class="empty-icon">🚀</div>
+                <h3>Start Your Journey</h3>
+                <p>Create your first habit and watch your progress come to life</p>
+                <button class="btn-template" id="useTemplate">Browse Templates</button>
+            </div>
+        </div>
+
+        <!-- Analytics View -->
+        <div id="analyticsView" class="view">
+            <div class="analytics-header">
+                <h1>Analytics & Insights</h1>
+                <p class="subtitle">Understand your patterns and optimize your habits</p>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <h3>Weekly Overview</h3>
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+                <div class="analytics-card">
+                    <h3>Best Performing Days</h3>
+                    <div id="bestDays"></div>
+                </div>
+                <div class="analytics-card">
+                    <h3>Habit Performance</h3>
+                    <div id="habitPerformance"></div>
+                </div>
+                <div class="analytics-card">
+                    <h3>Insights</h3>
+                    <div id="insights"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Habit Modal -->
+    <div id="habitModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Habit</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Habit Name</label>
+                    <input type="text" id="habitInput" placeholder="e.g., Morning Exercise" maxlength="50">
+                </div>
+
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="habitCategory">
+                        <option value="health">🏃 Health & Fitness</option>
+                        <option value="productivity">💼 Productivity</option>
+                        <option value="mindfulness">🧘 Mindfulness</option>
+                        <option value="learning">📚 Learning</option>
+                        <option value="social">👥 Social</option>
+                        <option value="creative">🎨 Creative</option>
+                        <option value="other">⭐ Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Description (Optional)</label>
+                    <textarea id="habitDescription" placeholder="Add notes about this habit..." rows="2"></textarea>
+                </div>
+                
+                <div class="color-picker">
+                    <label>Choose Color</label>
+                    <div class="color-options">
+                        <div class="color-option" data-color="#10b981" style="background: #10b981;"></div>
+                        <div class="color-option" data-color="#3b82f6" style="background: #3b82f6;"></div>
+                        <div class="color-option" data-color="#8b5cf6" style="background: #8b5cf6;"></div>
+                        <div class="color-option" data-color="#ec4899" style="background: #ec4899;"></div>
+                        <div class="color-option" data-color="#f59e0b" style="background: #f59e0b;"></div>
+                        <div class="color-option" data-color="#ef4444" style="background: #ef4444;"></div>
+                        <div class="color-option selected" data-color="#6366f1" style="background: #6366f1;"></div>
+                        <div class="color-option" data-color="#14b8a6" style="background: #14b8a6;"></div>
+                    </div>
+                </div>
+
+                <div class="icon-picker">
+                    <label>Choose Icon</label>
+                    <div class="icon-options">
+                        <div class="icon-option selected" data-icon="🎯">🎯</div>
+                        <div class="icon-option" data-icon="💪">💪</div>
+                        <div class="icon-option" data-icon="📚">📚</div>
+                        <div class="icon-option" data-icon="🧘">🧘</div>
+                        <div class="icon-option" data-icon="🏃">🏃</div>
+                        <div class="icon-option" data-icon="💧">💧</div>
+                        <div class="icon-option" data-icon="🎨">🎨</div>
+                        <div class="icon-option" data-icon="✍️">✍️</div>
+                        <div class="icon-option" data-icon="🎵">🎵</div>
+                        <div class="icon-option" data-icon="🍎">🍎</div>
+                        <div class="icon-option" data-icon="😴">😴</div>
+                        <div class="icon-option" data-icon="🚭">🚭</div>
+                        <div class="icon-option" data-icon="🏋️">🏋️</div>
+                        <div class="icon-option" data-icon="🚴">🚴</div>
+                        <div class="icon-option" data-icon="🧠">🧠</div>
+                        <div class="icon-option" data-icon="💻">💻</div>
+                        <div class="icon-option" data-icon="📝">📝</div>
+                        <div class="icon-option" data-icon="🌱">🌱</div>
+                        <div class="icon-option" data-icon="☕">☕</div>
+                        <div class="icon-option" data-icon="🎮">🎮</div>
+                        <div class="icon-option" data-icon="📱">📱</div>
+                        <div class="icon-option" data-icon="🍔">🍔</div>
+                        <div class="icon-option" data-icon="🏊">🏊</div>
+                        <div class="icon-option" data-icon="🎬">🎬</div>
+                        <div class="icon-option" data-icon="📷">📷</div>
+                        <div class="icon-option" data-icon="🌟">🌟</div>
+                        <div class="icon-option" data-icon="💼">💼</div>
+                        <div class="icon-option" data-icon="🔬">🔬</div>
+                        <div class="icon-option" data-icon="🎓">🎓</div>
+                        <div class="icon-option" data-icon="🌍">🌍</div>
+                        <div class="icon-option" data-icon="🔥">🔥</div>
+                        <div class="icon-option" data-icon="⚡">⚡</div>
+                        <div class="icon-option" data-icon="🌈">🌈</div>
+                        <div class="icon-option" data-icon="🎁">🎁</div>
+                        <div class="icon-option" data-icon="🏆">🏆</div>
+                        <div class="icon-option" data-icon="🥗">🥗</div>
+                        <div class="icon-option" data-icon="🥤">🥤</div>
+                        <div class="icon-option" data-icon="🍕">🍕</div>
+                        <div class="icon-option" data-icon="🥑">🥑</div>
+                        <div class="icon-option" data-icon="🍵">🍵</div>
+                        <div class="icon-option" data-icon="🥛">🥛</div>
+                        <div class="icon-option" data-icon="🧃">🧃</div>
+                        <div class="icon-option" data-icon="🏃‍♀️">🏃‍♀️</div>
+                        <div class="icon-option" data-icon="🧘‍♂️">🧘‍♂️</div>
+                        <div class="icon-option" data-icon="🚶">🚶</div>
+                        <div class="icon-option" data-icon="🧗">🧗</div>
+                        <div class="icon-option" data-icon="🤸">🤸</div>
+                        <div class="icon-option" data-icon="🧖">🧖</div>
+                        <div class="icon-option" data-icon="💆">💆</div>
+                        <div class="icon-option" data-icon="🛌">🛌</div>
+                        <div class="icon-option" data-icon="⏰">⏰</div>
+                        <div class="icon-option" data-icon="📖">📖</div>
+                        <div class="icon-option" data-icon="✏️">✏️</div>
+                        <div class="icon-option" data-icon="📊">📊</div>
+                        <div class="icon-option" data-icon="💡">💡</div>
+                        <div class="icon-option" data-icon="🎤">🎤</div>
+                        <div class="icon-option" data-icon="🎸">🎸</div>
+                        <div class="icon-option" data-icon="🎹">🎹</div>
+                        <div class="icon-option" data-icon="🎪">🎪</div>
+                        <div class="icon-option" data-icon="🎭">🎭</div>
+                        <div class="icon-option" data-icon="🖼️">🖼️</div>
+                        <div class="icon-option" data-icon="🖌️">🖌️</div>
+                        <div class="icon-option" data-icon="🧵">🧵</div>
+                        <div class="icon-option" data-icon="🧶">🧶</div>
+                        <div class="icon-option" data-icon="🏀">🏀</div>
+                        <div class="icon-option" data-icon="⚽">⚽</div>
+                        <div class="icon-option" data-icon="🎾">🎾</div>
+                        <div class="icon-option" data-icon="🏐">🏐</div>
+                        <div class="icon-option" data-icon="🏈">🏈</div>
+                        <div class="icon-option" data-icon="⛳">⛳</div>
+                        <div class="icon-option" data-icon="🎯">🎯</div>
+                        <div class="icon-option" data-icon="🥊">🥊</div>
+                        <div class="icon-option" data-icon="🥋">🥋</div>
+                        <div class="icon-option" data-icon="⛷️">⛷️</div>
+                        <div class="icon-option" data-icon="🏂">🏂</div>
+                        <div class="icon-option" data-icon="🛹">🛹</div>
+                        <div class="icon-option" data-icon="🛴">🛴</div>
+                        <div class="icon-option" data-icon="🚗">🚗</div>
+                        <div class="icon-option" data-icon="✈️">✈️</div>
+                        <div class="icon-option" data-icon="🚀">🚀</div>
+                        <div class="icon-option" data-icon="🌙">🌙</div>
+                        <div class="icon-option" data-icon="☀️">☀️</div>
+                        <div class="icon-option" data-icon="⭐">⭐</div>
+                        <div class="icon-option" data-icon="💫">💫</div>
+                        <div class="icon-option" data-icon="✨">✨</div>
+                        <div class="icon-option" data-icon="🌺">🌺</div>
+                        <div class="icon-option" data-icon="🌸">🌸</div>
+                        <div class="icon-option" data-icon="🌻">🌻</div>
+                        <div class="icon-option" data-icon="🌼">🌼</div>
+                        <div class="icon-option" data-icon="🌷">🌷</div>
+                        <div class="icon-option" data-icon="🌹">🌹</div>
+                        <div class="icon-option" data-icon="🍀">🍀</div>
+                        <div class="icon-option" data-icon="🌿">🌿</div>
+                        <div class="icon-option" data-icon="🎋">🎋</div>
+                        <div class="icon-option" data-icon="🌾">🌾</div>
+                        <div class="icon-option" data-icon="💝">💝</div>
+                        <div class="icon-option" data-icon="💖">💖</div>
+                        <div class="icon-option" data-icon="❤️">❤️</div>
+                        <div class="icon-option" data-icon="🧡">🧡</div>
+                        <div class="icon-option" data-icon="💛">💛</div>
+                        <div class="icon-option" data-icon="💚">💚</div>
+                        <div class="icon-option" data-icon="💙">💙</div>
+                        <div class="icon-option" data-icon="💜">💜</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="saveHabitBtn" class="btn-primary">Create Habit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Intensity Modal -->
+    <div id="intensityModal" class="modal">
+        <div class="modal-content intensity-modal">
+            <div class="modal-header">
+                <h2 id="intensityHabitName">Log Your Progress</h2>
+                <span class="close-intensity">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p class="intensity-date" id="intensityDate"></p>
+                
+                <div class="intensity-question">
+                    <p>How did you do?</p>
+                </div>
+                
+                <div class="intensity-options">
+                    <label class="intensity-option" data-intensity="0">
+                        <input type="radio" name="intensity" value="0">
+                        <div class="option-content">
+                            <span class="option-icon">⭕</span>
+                            <span class="option-text">Didn't do it</span>
+                        </div>
+                    </label>
+                    
+                    <label class="intensity-option" data-intensity="1">
+                        <input type="radio" name="intensity" value="1">
+                        <div class="option-content">
+                            <span class="option-icon">🔵</span>
+                            <span class="option-text">Light effort</span>
+                        </div>
+                    </label>
+                    
+                    <label class="intensity-option" data-intensity="2">
+                        <input type="radio" name="intensity" value="2">
+                        <div class="option-content">
+                            <span class="option-icon">🟢</span>
+                            <span class="option-text">Normal effort</span>
+                        </div>
+                    </label>
+                    
+                    <label class="intensity-option" data-intensity="3">
+                        <input type="radio" name="intensity" value="3">
+                        <div class="option-content">
+                            <span class="option-icon">🟡</span>
+                            <span class="option-text">Strong effort</span>
+                        </div>
+                    </label>
+                    
+                    <label class="intensity-option" data-intensity="4">
+                        <input type="radio" name="intensity" value="4">
+                        <div class="option-content">
+                            <span class="option-icon">🔥</span>
+                            <span class="option-text">Maximum effort!</span>
+                        </div>
+                    </label>
+                </div>
+                
+                <div class="form-group">
+                    <label>Add Note (Optional)</label>
+                    <textarea id="dayNote" placeholder="How did it go? Any reflections?" rows="3"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Template Modal -->
+    <div id="templateModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Habit Templates</h2>
+                <span class="close-template">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="template-grid" id="templateGrid">
+                    <!-- Templates will be added dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app-new.js"></script>
+</body>
+</html>
