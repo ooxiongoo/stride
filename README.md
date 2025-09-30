@@ -19,7 +19,7 @@
 
 ## ✨ Core Features
 
-- 🎨 **Fully Customizable**: 8 colors, 12 icons, 7 categories per habit
+- 🎨 **Fully Customizable**: 8 colors, 100+ icons, 7 categories per habit
 - 📊 **Year-Long Heatmap**: GitHub-style contribution graph with intensity visualization
 - 🔥 **Advanced Streak Tracking**: Individual and total streak calculations
 - 📈 **Analytics Dashboard**: Weekly overview, best days, performance rankings, insights
@@ -68,14 +68,15 @@ That's it! No installation, no setup, no servers, no dependencies!
 HabitFlow's **killer feature** - track not just IF you did it, but HOW WELL:
 
 1. Click any tile in the heatmap
-2. Select intensity level:
-   - **⭕ Skip** - Remove completion
-   - **🔵 Low** - Did it, but minimal effort
-   - **🟢 Medium** - Standard completion
-   - **🟡 High** - Above average effort
-   - **🔥 Peak** - Maximum intensity!
+2. Choose your effort level:
+   - **⭕ Didn't do it** - Remove/skip this day
+   - **🔵 Light effort** - Minimal effort, but you did it
+   - **🟢 Normal effort** - Standard completion
+   - **🟡 Strong effort** - Above average performance
+   - **🔥 Maximum effort!** - Peak intensity!
 3. Add optional notes for context
 4. Tiles show color intensity based on effort
+5. Simple, straightforward selection with clear labels
 
 ### Analytics Dashboard
 
@@ -107,8 +108,16 @@ Click **"💾 Export"** to download a JSON backup of all your habits and data. P
 ### 8 Vibrant Colors
 Green, Blue, Purple, Pink, Orange, Red, Indigo, Teal
 
-### 12 Expressive Icons
-🎯 Target, 💪 Muscle, 📚 Books, 🧘 Meditation, 🏃 Running, 💧 Water, 🎨 Art, ✍️ Writing, 🎵 Music, 🍎 Apple, 😴 Sleep, 🚭 No Smoking
+### 100+ Expressive Icons
+Choose from a wide variety of icons including:
+- **Fitness**: 🏃 🏋️ 🚴 🏊 🧘 💪 🤸 🧗 🥊 🥋 ⚽ 🏀 🎾 🏐 🏈 ⛳
+- **Health**: 💧 🍎 🥗 🥑 🍵 🥛 😴 🛌 💆 🧖
+- **Learning**: 📚 📖 📝 ✏️ 🎓 🧠 💻 🔬 📊
+- **Creative**: 🎨 🖌️ ✍️ 🎵 🎸 🎹 🎤 🎬 📷 🎭 🖼️
+- **Productivity**: 🎯 💼 ⏰ 📱 💡 ✨
+- **Nature**: 🌱 🌿 🌺 🌸 🌻 🌼 🌷 🌹 🍀 🌾
+- **Lifestyle**: ☕ 🍔 🍕 🎮 🚗 ✈️ 🚀 🌙 ☀️ ⭐ 🔥 ⚡ 🌈 🎁 🏆
+- **Emotions**: ❤️ 🧡 💛 💚 💙 💜 💖 💝
 
 ### 7 Life Categories
 🏃 Health & Fitness, 💼 Productivity, 🧘 Mindfulness, 📚 Learning, 👥 Social, 🎨 Creative, ⭐ Other
@@ -165,7 +174,7 @@ Optimized for modern browsers:
 | UI Design | ✅ Glassmorphism | ✅ Dark mode |
 | Year Heatmap | ✅ Yes | ✅ Yes |
 | Custom Colors | ✅ 8 colors | ✅ Yes |
-| Custom Icons | ✅ 12 icons | ✅ Yes |
+| Custom Icons | ✅ 100+ icons | ✅ Yes |
 
 ## 🚀 Future Enhancements
 
