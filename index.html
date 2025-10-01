@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HabitFlow - Advanced Habit Tracker</title>
+    <title>Stride</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -14,8 +14,8 @@
     <nav class="navbar">
         <div class="nav-content">
             <div class="nav-brand">
-                <span class="brand-icon">📋</span>
-                <span class="brand-name">HabitFlow</span>
+                <span class="brand-icon">⬡</span>
+                <span class="brand-name">Stride</span>
             </div>
             <div class="nav-actions">
                 <button id="viewDashboard" class="nav-btn active">
@@ -23,9 +23,6 @@
                 </button>
                 <button id="viewAnalytics" class="nav-btn">
                     <span>📈</span> Analytics
-                </button>
-                <button id="exportData" class="nav-btn">
-                    <span>💾</span> Export
                 </button>
                 <button id="themeToggle" class="nav-btn theme-toggle">
                     <span class="theme-icon">🌙</span>
@@ -102,7 +99,13 @@
             <div class="analytics-grid">
                 <div class="analytics-card">
                     <h3>Weekly Overview</h3>
-                    <canvas id="weeklyChart"></canvas>
+                    <div class="chart-container">
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                </div>
+                <div class="analytics-card">
+                    <h3>Completion Trends</h3>
+                    <div id="completionTrends"></div>
                 </div>
                 <div class="analytics-card">
                     <h3>Best Performing Days</h3>
@@ -113,12 +116,23 @@
                     <div id="habitPerformance"></div>
                 </div>
                 <div class="analytics-card">
-                    <h3>Insights</h3>
+                    <h3>Intensity Analysis</h3>
+                    <div id="intensityAnalysis"></div>
+                </div>
+                <div class="analytics-card">
+                    <h3>Smart Insights</h3>
                     <div id="insights"></div>
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Stride. All rights reserved.</p>
+        </div>
+    </footer>
 
     <!-- Add Habit Modal -->
     <div id="habitModal" class="modal">
@@ -359,6 +373,7 @@
         </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="app-new.js"></script>
 </body>
 </html>

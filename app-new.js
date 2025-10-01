@@ -10,6 +10,8 @@ class HabitTracker {
         this.currentDate = null;
         this.templates = this.getTemplates();
         this.theme = this.loadTheme();
+        // Chart.js instance for the weekly overview to avoid duplicates on re-render
+        this._weeklyChartInstance = null;
         this.init();
     }
 
@@ -37,7 +39,6 @@ class HabitTracker {
         // Navigation
         document.getElementById('viewDashboard').addEventListener('click', () => this.switchView('dashboard'));
         document.getElementById('viewAnalytics').addEventListener('click', () => this.switchView('analytics'));
-        document.getElementById('exportData').addEventListener('click', () => this.exportData());
         document.getElementById('themeToggle').addEventListener('click', () => this.toggleTheme());
 
         // Habit Modal
@@ -563,9 +564,185 @@ class HabitTracker {
     }
 
     renderAnalytics() {
+        this.renderWeeklyOverview();
+        this.renderCompletionTrends();
         this.renderBestDays();
         this.renderHabitPerformance();
+        this.renderIntensityAnalysis();
         this.renderInsights();
+    }
+
+    renderWeeklyOverview() {
+        const canvas = document.getElementById('weeklyChart');
+        if (!canvas) return;
+
+        // Build last 7 days labels and counts (oldest -> newest)
+        const labels = [];
+        const counts = [];
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date();
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() - i);
+            labels.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
+            const key = this.formatDate(d);
+            let dayCount = 0;
+            this.habits.forEach(h => {
+                if (h.completions && h.completions[key]) dayCount += 1;
+            });
+            counts.push(dayCount);
+        }
+
+        // Destroy any existing chart to avoid overlay
+        if (this._weeklyChartInstance && typeof this._weeklyChartInstance.destroy === 'function') {
+            this._weeklyChartInstance.destroy();
+        }
+
+        // Get theme-aware colors
+        const isDark = document.body.classList.contains('dark-theme');
+        const textColor = isDark ? '#E8EDF5' : '#1A1D29';
+        const gridColor = isDark ? 'rgba(47, 51, 66, 0.5)' : 'rgba(232, 237, 245, 0.5)';
+        const barColor = isDark ? 'rgba(107, 143, 255, 0.8)' : 'rgba(91, 127, 255, 0.8)';
+        const barBorderColor = isDark ? 'rgba(107, 143, 255, 1)' : 'rgba(91, 127, 255, 1)';
+
+        const ctx = canvas.getContext('2d');
+        this._weeklyChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'Completions',
+                    data: counts,
+                    backgroundColor: barColor,
+                    borderColor: barBorderColor,
+                    borderWidth: 1,
+                    borderRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: {
+                        top: 10,
+                        bottom: 0,
+                        left: 0,
+                        right: 0
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { 
+                            color: textColor,
+                            font: { size: 12 },
+                            padding: 8
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { 
+                            color: gridColor,
+                            drawBorder: false
+                        },
+                        ticks: { 
+                            stepSize: 1, 
+                            precision: 0, 
+                            color: textColor,
+                            font: { size: 12 },
+                            padding: 8
+                        }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: isDark ? '#252936' : '#FFFFFF',
+                        titleColor: textColor,
+                        bodyColor: textColor,
+                        borderColor: isDark ? '#2F3342' : '#E8EDF5',
+                        borderWidth: 1,
+                        padding: 12,
+                        displayColors: false,
+                        callbacks: {
+                            label: (ctx) => `${ctx.parsed.y} completion${ctx.parsed.y !== 1 ? 's' : ''}`
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    renderCompletionTrends() {
+        const container = document.getElementById('completionTrends');
+        if (!container) return;
+
+        // Compare last 7 days vs previous 7 days
+        const last7Days = [];
+        const prev7Days = [];
+        
+        for (let i = 0; i < 7; i++) {
+            const d = new Date();
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() - i);
+            const key = this.formatDate(d);
+            let count = 0;
+            this.habits.forEach(h => {
+                if (h.completions && h.completions[key]) count++;
+            });
+            last7Days.push(count);
+        }
+        
+        for (let i = 7; i < 14; i++) {
+            const d = new Date();
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() - i);
+            const key = this.formatDate(d);
+            let count = 0;
+            this.habits.forEach(h => {
+                if (h.completions && h.completions[key]) count++;
+            });
+            prev7Days.push(count);
+        }
+
+        const lastWeekAvg = (last7Days.reduce((a, b) => a + b, 0) / 7).toFixed(1);
+        const prevWeekAvg = (prev7Days.reduce((a, b) => a + b, 0) / 7).toFixed(1);
+        const change = ((lastWeekAvg - prevWeekAvg) / (prevWeekAvg || 1) * 100).toFixed(0);
+        const isPositive = change >= 0;
+
+        // Calculate completion rate for last 30 days
+        let completions30 = 0;
+        let possible30 = this.habits.length * 30;
+        for (let i = 0; i < 30; i++) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const key = this.formatDate(d);
+            this.habits.forEach(h => {
+                if (h.completions && h.completions[key]) completions30++;
+            });
+        }
+        const rate30 = possible30 > 0 ? Math.round((completions30 / possible30) * 100) : 0;
+
+        container.innerHTML = `
+            <div style="padding: 1rem; background: var(--glass); border-radius: 0.75rem; margin-bottom: 0.75rem;">
+                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Weekly Average</div>
+                <div style="display: flex; align-items: baseline; gap: 0.5rem;">
+                    <div style="font-size: 2rem; font-weight: 600; color: var(--text-primary);">${lastWeekAvg}</div>
+                    <div style="font-size: 0.875rem; color: ${isPositive ? 'var(--success)' : 'var(--danger)'};">
+                        ${isPositive ? '↑' : '↓'} ${Math.abs(change)}%
+                    </div>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">completions per day</div>
+            </div>
+            <div style="padding: 1rem; background: var(--glass); border-radius: 0.75rem;">
+                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">30-Day Success Rate</div>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="font-size: 2rem; font-weight: 600; color: var(--text-primary);">${rate30}%</div>
+                    <div style="flex: 1; height: 8px; background: rgba(0, 0, 0, 0.1); border-radius: 4px; overflow: hidden;">
+                        <div style="height: 100%; width: ${rate30}%; background: var(--primary); transition: width 0.3s ease;"></div>
+                    </div>
+                </div>
+            </div>
+        `;
     }
 
     renderBestDays() {
@@ -582,10 +759,15 @@ class HabitTracker {
 
         const sorted = Object.entries(dayStats).sort((a, b) => b[1] - a[1]);
         
+        if (sorted.length === 0) {
+            container.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 2rem;">No data yet. Start tracking to see patterns!</div>';
+            return;
+        }
+
         container.innerHTML = sorted.map(([day, count]) => `
-            <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: var(--glass); border-radius: 0.5rem; margin-bottom: 0.5rem;">
-                <span>${day}</span>
-                <span style="font-weight: 600; color: var(--primary-solid);">${count} completions</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--glass); border-radius: 0.5rem; margin-bottom: 0.5rem;">
+                <span style="font-weight: 500;">${day}</span>
+                <span style="font-weight: 600; color: var(--primary);">${count}</span>
             </div>
         `).join('');
     }
@@ -593,53 +775,218 @@ class HabitTracker {
     renderHabitPerformance() {
         const container = document.getElementById('habitPerformance');
         
+        if (this.habits.length === 0) {
+            container.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 2rem;">Create habits to see performance data</div>';
+            return;
+        }
+
         const performance = this.habits.map(habit => {
             const total = Object.keys(habit.completions || {}).length;
             const streak = this.calculateStreak(habit);
-            return { name: habit.name, total, streak, icon: habit.icon };
+            
+            // Calculate last 7 days completion rate
+            let last7 = 0;
+            for (let i = 0; i < 7; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const key = this.formatDate(d);
+                if (habit.completions && habit.completions[key]) last7++;
+            }
+            const rate7 = Math.round((last7 / 7) * 100);
+            
+            return { name: habit.name, total, streak, icon: habit.icon, rate7 };
         }).sort((a, b) => b.total - a.total);
 
         container.innerHTML = performance.map(h => `
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: var(--glass); border-radius: 0.5rem; margin-bottom: 0.5rem;">
-                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1;">
                     <span style="font-size: 1.5rem;">${h.icon}</span>
-                    <span>${h.name}</span>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500;">${h.name}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">${h.rate7}% this week</div>
+                    </div>
                 </div>
                 <div style="text-align: right;">
-                    <div style="font-weight: 600; color: var(--primary-solid);">${h.total} days</div>
-                    <div style="font-size: 0.8rem; color: var(--text-secondary);">${h.streak} streak</div>
+                    <div style="font-weight: 600; color: var(--primary);">${h.total}</div>
+                    <div style="font-size: 0.75rem; color: var(--text-secondary);">${h.streak} 🔥</div>
                 </div>
             </div>
         `).join('');
+    }
+
+    renderIntensityAnalysis() {
+        const container = document.getElementById('intensityAnalysis');
+        if (!container) return;
+
+        // Calculate intensity distribution
+        const intensityCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+        let totalWithIntensity = 0;
+        let totalIntensitySum = 0;
+
+        this.habits.forEach(habit => {
+            Object.values(habit.completions || {}).forEach(completion => {
+                if (completion.intensity) {
+                    intensityCounts[completion.intensity]++;
+                    totalWithIntensity++;
+                    totalIntensitySum += completion.intensity;
+                }
+            });
+        });
+
+        const avgIntensity = totalWithIntensity > 0 ? (totalIntensitySum / totalWithIntensity).toFixed(1) : 0;
+
+        // Find most common intensity
+        const mostCommon = Object.entries(intensityCounts).sort((a, b) => b[1] - a[1])[0];
+        const intensityLabels = {
+            1: 'Light',
+            2: 'Normal',
+            3: 'Strong',
+            4: 'Maximum'
+        };
+
+        if (totalWithIntensity === 0) {
+            container.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 2rem;">Complete habits to see intensity data</div>';
+            return;
+        }
+
+        container.innerHTML = `
+            <div style="padding: 1rem; background: var(--glass); border-radius: 0.75rem; margin-bottom: 0.75rem;">
+                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.5rem;">Average Intensity</div>
+                <div style="font-size: 2rem; font-weight: 600; color: var(--text-primary);">${avgIntensity}/4</div>
+                <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.25rem;">across all completions</div>
+            </div>
+            <div style="padding: 1rem; background: var(--glass); border-radius: 0.75rem;">
+                <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.75rem;">Intensity Distribution</div>
+                ${Object.entries(intensityCounts).map(([level, count]) => {
+                    const percent = totalWithIntensity > 0 ? Math.round((count / totalWithIntensity) * 100) : 0;
+                    return `
+                        <div style="margin-bottom: 0.5rem;">
+                            <div style="display: flex; justify-content: space-between; font-size: 0.75rem; margin-bottom: 0.25rem;">
+                                <span>${intensityLabels[level]}</span>
+                                <span style="color: var(--text-secondary);">${count} (${percent}%)</span>
+                            </div>
+                            <div style="height: 6px; background: rgba(0, 0, 0, 0.1); border-radius: 3px; overflow: hidden;">
+                                <div style="height: 100%; width: ${percent}%; background: var(--primary); transition: width 0.3s ease;"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        `;
     }
 
     renderInsights() {
         const container = document.getElementById('insights');
         const insights = [];
 
+        if (this.habits.length === 0) {
+            container.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 2rem;">Create habits to get personalized insights</div>';
+            return;
+        }
+
         // Total completions
         let totalCompletions = 0;
         this.habits.forEach(h => totalCompletions += Object.keys(h.completions || {}).length);
-        insights.push(`🎉 You've completed habits ${totalCompletions} times!`);
+        
+        if (totalCompletions > 0) {
+            insights.push({
+                icon: '🎉',
+                text: `You've completed habits ${totalCompletions} time${totalCompletions !== 1 ? 's' : ''}!`,
+                type: 'success'
+            });
+        }
 
-        // Best habit
+        // Best performing habit
         const best = this.habits.reduce((max, h) => 
             Object.keys(h.completions || {}).length > Object.keys(max.completions || {}).length ? h : max
         , this.habits[0] || {});
         
-        if (best.name) {
-            insights.push(`⭐ "${best.name}" is your most consistent habit!`);
+        if (best.name && Object.keys(best.completions || {}).length > 0) {
+            insights.push({
+                icon: '⭐',
+                text: `"${best.name}" is your strongest habit with ${Object.keys(best.completions).length} completions`,
+                type: 'info'
+            });
         }
 
         // Longest streak
-        const maxStreak = Math.max(...this.habits.map(h => this.calculateStreak(h)));
-        if (maxStreak > 0) {
-            insights.push(`🔥 Your longest streak is ${maxStreak} days!`);
+        const streaks = this.habits.map(h => ({ habit: h, streak: this.calculateStreak(h) }));
+        const maxStreakObj = streaks.reduce((max, curr) => curr.streak > max.streak ? curr : max, { streak: 0 });
+        
+        if (maxStreakObj.streak > 0) {
+            insights.push({
+                icon: '🔥',
+                text: `${maxStreakObj.streak}-day streak on "${maxStreakObj.habit.name}"!`,
+                type: 'success'
+            });
+        }
+
+        // Find habits that need attention (no completion in last 3 days)
+        const needsAttention = this.habits.filter(h => {
+            for (let i = 0; i < 3; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const key = this.formatDate(d);
+                if (h.completions && h.completions[key]) return false;
+            }
+            return true;
+        });
+
+        if (needsAttention.length > 0 && needsAttention.length < this.habits.length) {
+            insights.push({
+                icon: '💡',
+                text: `${needsAttention.length} habit${needsAttention.length !== 1 ? 's need' : ' needs'} attention - haven't been completed in 3 days`,
+                type: 'warning'
+            });
+        }
+
+        // Best day recommendation
+        const dayStats = {};
+        this.habits.forEach(habit => {
+            Object.keys(habit.completions || {}).forEach(dateString => {
+                const date = new Date(dateString);
+                const dayName = date.toLocaleDateString('en-US', { weekday: 'long' });
+                dayStats[dayName] = (dayStats[dayName] || 0) + 1;
+            });
+        });
+        const bestDay = Object.entries(dayStats).sort((a, b) => b[1] - a[1])[0];
+        if (bestDay) {
+            insights.push({
+                icon: '📅',
+                text: `${bestDay[0]} is your most productive day with ${bestDay[1]} completions`,
+                type: 'info'
+            });
+        }
+
+        // Consistency check (completed habits today)
+        const today = this.formatDate(new Date());
+        const completedToday = this.habits.filter(h => h.completions && h.completions[today]).length;
+        
+        if (completedToday === this.habits.length && this.habits.length > 0) {
+            insights.push({
+                icon: '🌟',
+                text: 'Perfect day! All habits completed today!',
+                type: 'success'
+            });
+        } else if (completedToday > 0) {
+            const remaining = this.habits.length - completedToday;
+            insights.push({
+                icon: '💪',
+                text: `${remaining} habit${remaining !== 1 ? 's' : ''} left today - you're ${Math.round((completedToday / this.habits.length) * 100)}% there!`,
+                type: 'info'
+            });
         }
 
         container.innerHTML = insights.map(insight => `
-            <div style="padding: 1rem; background: var(--glass); border-radius: 0.5rem; margin-bottom: 0.75rem; border-left: 3px solid var(--primary-solid);">
-                ${insight}
+            <div style="padding: 1rem; background: var(--glass); border-radius: 0.75rem; margin-bottom: 0.75rem; border-left: 3px solid ${
+                insight.type === 'success' ? 'var(--success)' : 
+                insight.type === 'warning' ? 'var(--danger)' : 
+                'var(--primary)'
+            };">
+                <div style="display: flex; align-items: start; gap: 0.75rem;">
+                    <span style="font-size: 1.25rem; flex-shrink: 0;">${insight.icon}</span>
+                    <span style="font-size: 0.9375rem; line-height: 1.5;">${insight.text}</span>
+                </div>
             </div>
         `).join('');
     }
@@ -707,6 +1054,10 @@ class HabitTracker {
         this.theme = this.theme === 'light' ? 'dark' : 'light';
         this.applyTheme();
         this.saveTheme();
+        // Re-render analytics chart if on analytics view to update colors
+        if (this.currentView === 'analytics') {
+            this.renderAnalytics();
+        }
     }
 
     applyTheme() {
